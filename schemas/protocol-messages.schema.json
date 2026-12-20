@@ -1,0 +1,1278 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lightwars-ar.openweb.spec/schemas/protocol-messages.schema.json",
+  "title": "Light Wars AR Protocol Envelope & Message Schemas",
+  "description": "Unified ProtocolEnvelope and discriminated payloads for all WSS control/signaling/combat messages and Client<->Server RTCDataChannel telemetry.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "protocol_version",
+    "msg_id",
+    "type",
+    "seq",
+    "client_ts_ms",
+    "server_ts_ms",
+    "room_code",
+    "sender_id",
+    "payload"
+  ],
+  "properties": {
+    "protocol_version": { "type": "string", "const": "1.0.0" },
+    "msg_id": { "type": "string", "minLength": 8, "maxLength": 64 },
+    "type": { "$ref": "#/$defs/MessageType" },
+    "seq": { "type": "integer", "minimum": 0 },
+    "client_ts_ms": { "type": "integer", "minimum": 0 },
+    "server_ts_ms": { "type": ["integer", "null"], "minimum": 0 },
+    "room_code": {
+      "oneOf": [
+        { "$ref": "match-room.schema.json#/$defs/SquadCode" },
+        { "type": "null" }
+      ]
+    },
+    "sender_id": { "type": "string", "minLength": 3, "maxLength": 64 },
+    "payload": { "type": "object" }
+  },
+  "oneOf": [
+    {
+      "properties": {
+        "type": { "const": "DISCOVER_NEARBY_REQ" },
+        "payload": { "$ref": "#/$defs/DiscoverNearbyReqPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "DISCOVER_NEARBY_RES" },
+        "payload": { "$ref": "#/$defs/DiscoverNearbyResPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "ROOM_CREATE_REQ" },
+        "payload": { "$ref": "#/$defs/RoomCreateReqPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "ROOM_CREATE_RES" },
+        "payload": { "$ref": "#/$defs/RoomCreateResPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "ROOM_JOIN_REQ" },
+        "payload": { "$ref": "#/$defs/RoomJoinReqPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "ROOM_JOIN_RES" },
+        "payload": { "$ref": "#/$defs/RoomJoinResPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "SESSION_RESUME_REQ" },
+        "payload": { "$ref": "#/$defs/SessionResumeReqPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "SESSION_RESUME_RES" },
+        "payload": { "$ref": "#/$defs/SessionResumeResPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "TEAM_SELECT_REQ" },
+        "payload": { "$ref": "#/$defs/TeamSelectReqPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "PLAYER_READY_REQ" },
+        "payload": { "$ref": "#/$defs/PlayerReadyReqPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "PLAYER_LOBBY_UPDATED" },
+        "payload": { "$ref": "#/$defs/PlayerLobbyUpdatedPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "ROOM_LEAVE_REQ" },
+        "payload": { "$ref": "#/$defs/RoomLeaveReqPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "ROOM_STATE_SNAPSHOT" },
+        "payload": { "$ref": "#/$defs/RoomStateSnapshotPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "PLAYER_CALIBRATE_REQ" },
+        "payload": { "$ref": "#/$defs/PlayerCalibrateReqPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "PLAYER_CALIBRATE_ACK" },
+        "payload": { "$ref": "#/$defs/PlayerCalibrateAckPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "LOADOUT_UPDATE_REQ" },
+        "payload": { "$ref": "#/$defs/LoadoutUpdateReqPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "LOADOUT_UPDATE_ACK" },
+        "payload": { "$ref": "#/$defs/LoadoutUpdateAckPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "ARMORY_RULES_UPDATE_REQ" },
+        "payload": { "$ref": "#/$defs/ArmoryRulesUpdateReqPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "ARMORY_RULES_UPDATED" },
+        "payload": { "$ref": "#/$defs/ArmoryRulesUpdatedPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "MATCH_START_REQ" },
+        "payload": { "$ref": "#/$defs/MatchStartReqPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "MATCH_PHASE_CHANGED" },
+        "payload": { "$ref": "#/$defs/MatchPhaseChangedPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "MATCH_END_SUMMARY" },
+        "payload": { "$ref": "#/$defs/MatchEndSummaryPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "COMMAND_ERROR" },
+        "payload": { "$ref": "#/$defs/CommandErrorPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "RTC_ICE_CONFIG" },
+        "payload": { "$ref": "#/$defs/RtcIceConfigPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "RTC_OFFER" },
+        "payload": { "$ref": "#/$defs/RtcSdpPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "RTC_ANSWER" },
+        "payload": { "$ref": "#/$defs/RtcSdpPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "RTC_ICE_CANDIDATE" },
+        "payload": { "$ref": "#/$defs/RtcIceCandidatePayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "CLOCK_PING" },
+        "payload": { "$ref": "#/$defs/ClockPingPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "CLOCK_PONG" },
+        "payload": { "$ref": "#/$defs/ClockPongPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "PLAYER_POSE_TELEMETRY" },
+        "payload": { "$ref": "#/$defs/PlayerPoseTelemetryPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "WEAPON_FIRE_REQ" },
+        "payload": { "$ref": "#/$defs/WeaponFireReqPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "WEAPON_FIRE_VFX_BROADCAST" },
+        "payload": { "$ref": "#/$defs/WeaponFireVfxBroadcastPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "HIT_CLAIM_REQ" },
+        "payload": { "$ref": "#/$defs/HitClaimReqPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "HIT_CONFIRMED_EVENT" },
+        "payload": { "$ref": "#/$defs/HitConfirmedEventPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "TAG_CARD_EVENT" },
+        "payload": { "$ref": "#/$defs/TagCardEventPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "GADGET_DEPLOY_REQ" },
+        "payload": { "$ref": "#/$defs/GadgetDeployReqPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "GADGET_EVENT_BROADCAST" },
+        "payload": { "$ref": "#/$defs/GadgetEventBroadcastPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "STATUS_EFFECT_EVENT" },
+        "payload": { "$ref": "#/$defs/StatusEffectEventPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "SUPPLY_DROP_SPAWN" },
+        "payload": { "$ref": "#/$defs/SupplyDropSpawnPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "SUPPLY_DROP_CLAIM_REQ" },
+        "payload": { "$ref": "#/$defs/SupplyDropClaimReqPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "SUPPLY_DROP_CLAIMED" },
+        "payload": { "$ref": "#/$defs/SupplyDropClaimedPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "PVE_WAVE_EVENT" },
+        "payload": { "$ref": "#/$defs/PveWaveEventPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "PVE_ENTITY_SNAPSHOT" },
+        "payload": { "$ref": "#/$defs/PveEntitySnapshotPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "PVE_ENTITY_ACTION" },
+        "payload": { "$ref": "#/$defs/PveEntityActionPayload" }
+      }
+    },
+    {
+      "properties": {
+        "type": { "const": "LEADERBOARD_DELTA" },
+        "payload": { "$ref": "#/$defs/LeaderboardDeltaPayload" }
+      }
+    }
+  ],
+  "$defs": {
+    "MessageType": {
+      "type": "string",
+      "enum": [
+        "DISCOVER_NEARBY_REQ",
+        "DISCOVER_NEARBY_RES",
+        "ROOM_CREATE_REQ",
+        "ROOM_CREATE_RES",
+        "ROOM_JOIN_REQ",
+        "ROOM_JOIN_RES",
+        "SESSION_RESUME_REQ",
+        "SESSION_RESUME_RES",
+        "TEAM_SELECT_REQ",
+        "PLAYER_READY_REQ",
+        "PLAYER_LOBBY_UPDATED",
+        "ROOM_LEAVE_REQ",
+        "ROOM_STATE_SNAPSHOT",
+        "PLAYER_CALIBRATE_REQ",
+        "PLAYER_CALIBRATE_ACK",
+        "LOADOUT_UPDATE_REQ",
+        "LOADOUT_UPDATE_ACK",
+        "ARMORY_RULES_UPDATE_REQ",
+        "ARMORY_RULES_UPDATED",
+        "MATCH_START_REQ",
+        "MATCH_PHASE_CHANGED",
+        "MATCH_END_SUMMARY",
+        "COMMAND_ERROR",
+        "RTC_ICE_CONFIG",
+        "RTC_OFFER",
+        "RTC_ANSWER",
+        "RTC_ICE_CANDIDATE",
+        "CLOCK_PING",
+        "CLOCK_PONG",
+        "PLAYER_POSE_TELEMETRY",
+        "WEAPON_FIRE_REQ",
+        "WEAPON_FIRE_VFX_BROADCAST",
+        "HIT_CLAIM_REQ",
+        "HIT_CONFIRMED_EVENT",
+        "TAG_CARD_EVENT",
+        "GADGET_DEPLOY_REQ",
+        "GADGET_EVENT_BROADCAST",
+        "STATUS_EFFECT_EVENT",
+        "SUPPLY_DROP_SPAWN",
+        "SUPPLY_DROP_CLAIM_REQ",
+        "SUPPLY_DROP_CLAIMED",
+        "PVE_WAVE_EVENT",
+        "PVE_ENTITY_SNAPSHOT",
+        "PVE_ENTITY_ACTION",
+        "LEADERBOARD_DELTA"
+      ]
+    },
+    "CommandErrorCode": {
+      "type": "string",
+      "enum": [
+        "ERR_INVALID_SCHEMA",
+        "ERR_RATE_LIMITED",
+        "ERR_ROOM_NOT_FOUND",
+        "ERR_ROOM_FULL",
+        "ERR_ROOM_LOCKED",
+        "ERR_NOT_HOST",
+        "ERR_INVALID_PHASE",
+        "ERR_RESUME_TOKEN_EXPIRED",
+        "ERR_TEAM_FULL",
+        "ERR_TEAM_NOT_ALLOWED_IN_MODE",
+        "ERR_PLAYERS_NOT_READY",
+        "ERR_CALIBRATION_INCOMPLETE",
+        "ERR_ARMORY_RULE_VIOLATION",
+        "ERR_INSUFFICIENT_AMMO",
+        "ERR_WEAPON_OVERHEATED",
+        "ERR_PLAYER_FLASHED_OR_DOWN",
+        "ERR_GADGET_ON_COOLDOWN",
+        "ERR_GADGET_NO_CHARGES",
+        "ERR_SUPPLY_DROP_UNAVAILABLE",
+        "ERR_HIT_STALE_OR_OUT_OF_BOUNDS"
+      ]
+    },
+    "DiscoverNearbyReqPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["coarseGeohash", "includeIpPrefixMatch", "gameModeFilter"],
+      "properties": {
+        "coarseGeohash": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9b-hjkmnp-z]{4,6}$",
+          "description": "Optional client-computed coarse geohash (precision 4-6 chars, <= 6, never raw lat/lon)."
+        },
+        "includeIpPrefixMatch": { "type": "boolean" },
+        "gameModeFilter": {
+          "oneOf": [
+            { "$ref": "match-room.schema.json#/$defs/GameMode" },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "DiscoverNearbyResPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["rooms", "scannedAtServerMs"],
+      "properties": {
+        "rooms": {
+          "type": "array",
+          "maxItems": 20,
+          "items": { "$ref": "match-room.schema.json#/$defs/NearbyRoomSummary" }
+        },
+        "scannedAtServerMs": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "RoomCreateReqPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hostProfile",
+        "matchConfig",
+        "armoryRules",
+        "initialLoadout",
+        "coarseGeohash"
+      ],
+      "properties": {
+        "hostProfile": { "$ref": "entities.schema.json#/$defs/PlayerProfile" },
+        "matchConfig": { "$ref": "match-room.schema.json#/$defs/MatchConfig" },
+        "armoryRules": { "$ref": "loadout-armory.schema.json#/$defs/ArmoryRules" },
+        "initialLoadout": { "$ref": "loadout-armory.schema.json#/$defs/PlayerLoadout" },
+        "coarseGeohash": {
+          "type": ["string", "null"],
+          "pattern": "^[0-9b-hjkmnp-z]{4,6}$"
+        }
+      }
+    },
+    "RoomCreateResPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomState",
+        "assignedPlayerId",
+        "reconnectToken",
+        "reconnectGraceSec",
+        "computedStats"
+      ],
+      "properties": {
+        "roomState": { "$ref": "match-room.schema.json#/$defs/RoomState" },
+        "assignedPlayerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "reconnectToken": { "type": "string", "minLength": 24, "maxLength": 128 },
+        "reconnectGraceSec": { "type": "integer", "minimum": 10, "maximum": 300 },
+        "computedStats": { "$ref": "loadout-armory.schema.json#/$defs/ComputedWeaponStats" }
+      }
+    },
+    "RoomJoinReqPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roomCode", "playerProfile", "initialLoadout", "preferredTeamId"],
+      "properties": {
+        "roomCode": { "$ref": "match-room.schema.json#/$defs/SquadCode" },
+        "playerProfile": { "$ref": "entities.schema.json#/$defs/PlayerProfile" },
+        "initialLoadout": { "$ref": "loadout-armory.schema.json#/$defs/PlayerLoadout" },
+        "preferredTeamId": { "$ref": "entities.schema.json#/$defs/TeamId" }
+      }
+    },
+    "RoomJoinResPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomState",
+        "assignedPlayerId",
+        "reconnectToken",
+        "reconnectGraceSec",
+        "computedStats"
+      ],
+      "properties": {
+        "roomState": { "$ref": "match-room.schema.json#/$defs/RoomState" },
+        "assignedPlayerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "reconnectToken": { "type": "string", "minLength": 24, "maxLength": 128 },
+        "reconnectGraceSec": { "type": "integer", "minimum": 10, "maximum": 300 },
+        "computedStats": { "$ref": "loadout-armory.schema.json#/$defs/ComputedWeaponStats" }
+      }
+    },
+    "SessionResumeReqPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roomCode", "playerId", "reconnectToken", "lastSeenServerSeq"],
+      "properties": {
+        "roomCode": { "$ref": "match-room.schema.json#/$defs/SquadCode" },
+        "playerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "reconnectToken": { "type": "string", "minLength": 24, "maxLength": 128 },
+        "lastSeenServerSeq": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "SessionResumeResPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "resumed",
+        "roomState",
+        "rotatedReconnectToken",
+        "computedStats",
+        "activeDrops",
+        "activePveEntities"
+      ],
+      "properties": {
+        "resumed": { "type": "boolean" },
+        "roomState": { "$ref": "match-room.schema.json#/$defs/RoomState" },
+        "rotatedReconnectToken": { "type": "string", "minLength": 24, "maxLength": 128 },
+        "computedStats": { "$ref": "loadout-armory.schema.json#/$defs/ComputedWeaponStats" },
+        "activeDrops": {
+          "type": "array",
+          "items": { "$ref": "entities.schema.json#/$defs/SupplyDropEntity" }
+        },
+        "activePveEntities": {
+          "type": "array",
+          "items": { "$ref": "entities.schema.json#/$defs/PveEnemyEntity" }
+        }
+      }
+    },
+    "TeamSelectReqPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["targetTeamId", "requestedMarkerColorHex"],
+      "properties": {
+        "targetTeamId": { "$ref": "entities.schema.json#/$defs/TeamId" },
+        "requestedMarkerColorHex": {
+          "type": ["string", "null"],
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        }
+      }
+    },
+    "PlayerReadyReqPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["isReady"],
+      "properties": {
+        "isReady": { "type": "boolean" }
+      }
+    },
+    "PlayerLobbyUpdatedPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["playerId", "teamId", "markerColorHex", "isReady", "isConnected", "eventKind"],
+      "properties": {
+        "playerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "teamId": { "$ref": "entities.schema.json#/$defs/TeamId" },
+        "markerColorHex": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "isReady": { "type": "boolean" },
+        "isConnected": { "type": "boolean" },
+        "eventKind": {
+          "type": "string",
+          "enum": ["JOINED", "TEAM_CHANGED", "READY_CHANGED", "DISCONNECTED", "RECONNECTED", "LEFT"]
+        }
+      }
+    },
+    "RoomLeaveReqPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["reason"],
+      "properties": {
+        "reason": {
+          "type": "string",
+          "enum": ["USER_EXIT", "SWITCH_ROOM", "UNSUPPORTED_SENSOR"]
+        }
+      }
+    },
+    "RoomStateSnapshotPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["roomState", "snapshotReason"],
+      "properties": {
+        "roomState": { "$ref": "match-room.schema.json#/$defs/RoomState" },
+        "snapshotReason": {
+          "type": "string",
+          "enum": ["PERIODIC_SYNC", "PLAYER_CHANGE", "HOST_MIGRATED", "PHASE_TRANSITION"]
+        }
+      }
+    },
+    "PlayerCalibrateReqPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["arMode", "rawHeadingRad", "eyeHeightM", "setAsRoomOrigin"],
+      "properties": {
+        "arMode": { "$ref": "entities.schema.json#/$defs/ArSessionMode" },
+        "rawHeadingRad": {
+          "type": "number",
+          "minimum": -6.28318530718,
+          "maximum": 6.28318530718
+        },
+        "eyeHeightM": { "type": "number", "minimum": 0.8, "maximum": 2.3 },
+        "setAsRoomOrigin": { "type": "boolean" }
+      }
+    },
+    "PlayerCalibrateAckPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["playerId", "yawOffsetRad", "calibrationState"],
+      "properties": {
+        "playerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "yawOffsetRad": {
+          "type": "number",
+          "minimum": -6.28318530718,
+          "maximum": 6.28318530718
+        },
+        "calibrationState": { "$ref": "match-room.schema.json#/$defs/CalibrationState" }
+      }
+    },
+    "LoadoutUpdateReqPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["requestedLoadout"],
+      "properties": {
+        "requestedLoadout": { "$ref": "loadout-armory.schema.json#/$defs/PlayerLoadout" }
+      }
+    },
+    "LoadoutUpdateAckPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["playerId", "acceptedLoadout", "computedStats", "wasClamped"],
+      "properties": {
+        "playerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "acceptedLoadout": { "$ref": "loadout-armory.schema.json#/$defs/PlayerLoadout" },
+        "computedStats": { "$ref": "loadout-armory.schema.json#/$defs/ComputedWeaponStats" },
+        "wasClamped": { "type": "boolean" }
+      }
+    },
+    "ArmoryRulesUpdateReqPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["armoryRules"],
+      "properties": {
+        "armoryRules": { "$ref": "loadout-armory.schema.json#/$defs/ArmoryRules" }
+      }
+    },
+    "ArmoryRulesUpdatedPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["armoryRules", "clampedPlayerIds", "updatedPlayerLoadouts"],
+      "properties": {
+        "armoryRules": { "$ref": "loadout-armory.schema.json#/$defs/ArmoryRules" },
+        "clampedPlayerIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 4, "maxLength": 64 }
+        },
+        "updatedPlayerLoadouts": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "loadout-armory.schema.json#/$defs/PlayerLoadout"
+          }
+        }
+      }
+    },
+    "MatchStartReqPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["skipCalibrationIfReady"],
+      "properties": {
+        "skipCalibrationIfReady": { "type": "boolean" }
+      }
+    },
+    "MatchPhaseChangedPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["previousPhase", "newPhase", "countdownSec", "startedAtServerMs", "endsAtServerMs"],
+      "properties": {
+        "previousPhase": { "$ref": "match-room.schema.json#/$defs/RoomPhase" },
+        "newPhase": { "$ref": "match-room.schema.json#/$defs/RoomPhase" },
+        "countdownSec": { "type": ["integer", "null"], "minimum": 0, "maximum": 15 },
+        "startedAtServerMs": { "type": ["integer", "null"], "minimum": 0 },
+        "endsAtServerMs": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "MatchEndSummaryPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["endReason", "leaderboard", "top3Podium", "teamScores", "matchDurationActualSec"],
+      "properties": {
+        "endReason": {
+          "type": "string",
+          "enum": [
+            "SCORE_LIMIT_REACHED",
+            "TIME_EXPIRED",
+            "PVE_BOSS_CLEARED",
+            "PVE_PLAYER_DEFEATED",
+            "HOST_ENDED",
+            "INSUFFICIENT_PLAYERS"
+          ]
+        },
+        "leaderboard": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": { "$ref": "match-room.schema.json#/$defs/LeaderboardEntry" }
+        },
+        "top3Podium": { "$ref": "match-room.schema.json#/$defs/Top3Podium" },
+        "teamScores": { "$ref": "match-room.schema.json#/$defs/TeamScores" },
+        "matchDurationActualSec": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "CommandErrorPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["failedMsgId", "failedMessageType", "errorCode", "message", "retryAfterMs"],
+      "properties": {
+        "failedMsgId": { "type": ["string", "null"] },
+        "failedMessageType": { "$ref": "#/$defs/MessageType" },
+        "errorCode": { "$ref": "#/$defs/CommandErrorCode" },
+        "message": { "type": "string", "minLength": 1, "maxLength": 256 },
+        "retryAfterMs": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "IceServerDescriptor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["urls", "username", "credential"],
+      "properties": {
+        "urls": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "type": "string", "pattern": "^(stuns?|turns?):.+$" }
+        },
+        "username": { "type": ["string", "null"] },
+        "credential": { "type": ["string", "null"] }
+      }
+    },
+    "RtcIceConfigPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "iceServers",
+        "credentialExpiresAtServerMs",
+        "iceTransportPolicy",
+        "fallbackTimeoutMs"
+      ],
+      "properties": {
+        "iceServers": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/IceServerDescriptor" }
+        },
+        "credentialExpiresAtServerMs": { "type": "integer", "minimum": 0 },
+        "iceTransportPolicy": { "type": "string", "enum": ["all", "relay"] },
+        "fallbackTimeoutMs": { "type": "integer", "minimum": 1000, "maximum": 10000 }
+      }
+    },
+    "RtcSdpPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sdpType", "sdp", "iceRestart"],
+      "properties": {
+        "sdpType": { "type": "string", "enum": ["offer", "answer"] },
+        "sdp": { "type": "string", "minLength": 16 },
+        "iceRestart": { "type": "boolean" }
+      }
+    },
+    "RtcIceCandidatePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["candidate", "sdpMid", "sdpMLineIndex"],
+      "properties": {
+        "candidate": { "type": "string" },
+        "sdpMid": { "type": ["string", "null"] },
+        "sdpMLineIndex": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "ClockPingPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pingSeq", "clientSendTsMs"],
+      "properties": {
+        "pingSeq": { "type": "integer", "minimum": 0 },
+        "clientSendTsMs": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "ClockPongPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pingSeq", "clientSendTsMs", "serverRxTsMs", "serverTxTsMs"],
+      "properties": {
+        "pingSeq": { "type": "integer", "minimum": 0 },
+        "clientSendTsMs": { "type": "integer", "minimum": 0 },
+        "serverRxTsMs": { "type": "integer", "minimum": 0 },
+        "serverTxTsMs": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "PlayerPoseTelemetryPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["pose"],
+      "properties": {
+        "pose": { "$ref": "entities.schema.json#/$defs/PoseTelemetry" }
+      }
+    },
+    "WeaponFireReqPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shotSeq",
+        "weaponId",
+        "isAds",
+        "action",
+        "muzzleOriginM",
+        "aimDirection",
+        "clientAmmoCharge",
+        "clientHeatPct"
+      ],
+      "properties": {
+        "shotSeq": { "type": "integer", "minimum": 0 },
+        "weaponId": { "$ref": "loadout-armory.schema.json#/$defs/WeaponId" },
+        "isAds": { "type": "boolean" },
+        "action": {
+          "type": "string",
+          "enum": ["FIRE", "RELOAD_START", "VENT_HEAT"]
+        },
+        "muzzleOriginM": {
+          "oneOf": [
+            { "$ref": "entities.schema.json#/$defs/Vec3Meters" },
+            { "type": "null" }
+          ]
+        },
+        "aimDirection": { "$ref": "entities.schema.json#/$defs/Vec3Meters" },
+        "clientAmmoCharge": { "type": "integer", "minimum": 0 },
+        "clientHeatPct": { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "WeaponFireVfxBroadcastPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shooterId",
+        "shotSeq",
+        "weaponId",
+        "isAds",
+        "muzzleOriginM",
+        "aimDirection",
+        "ammo_charge",
+        "heat_pct",
+        "isOverheated"
+      ],
+      "properties": {
+        "shooterId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "shotSeq": { "type": "integer", "minimum": 0 },
+        "weaponId": { "$ref": "loadout-armory.schema.json#/$defs/WeaponId" },
+        "isAds": { "type": "boolean" },
+        "muzzleOriginM": {
+          "oneOf": [
+            { "$ref": "entities.schema.json#/$defs/Vec3Meters" },
+            { "type": "null" }
+          ]
+        },
+        "aimDirection": { "$ref": "entities.schema.json#/$defs/Vec3Meters" },
+        "ammo_charge": { "type": "integer", "minimum": 0 },
+        "heat_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "isOverheated": { "type": "boolean" }
+      }
+    },
+    "NormalizedBoundingBox": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["x", "y", "w", "h"],
+      "properties": {
+        "x": { "type": "number", "minimum": 0, "maximum": 1 },
+        "y": { "type": "number", "minimum": 0, "maximum": 1 },
+        "w": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 },
+        "h": { "type": "number", "exclusiveMinimum": 0, "maximum": 1 }
+      }
+    },
+    "HitClaimPvpPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_kind",
+        "shotSeq",
+        "weaponId",
+        "claimedTargetPlayerId",
+        "bboxNorm",
+        "hitZone",
+        "markerColorConfidence",
+        "detectedMarkerRgb",
+        "pinholeRangeM",
+        "aimOriginLocalM",
+        "aimDirectionWorld",
+        "cvFrameTsMs"
+      ],
+      "properties": {
+        "target_kind": { "const": "PVP_PLAYER" },
+        "shotSeq": { "type": "integer", "minimum": 0 },
+        "weaponId": { "$ref": "loadout-armory.schema.json#/$defs/WeaponId" },
+        "claimedTargetPlayerId": { "type": ["string", "null"] },
+        "bboxNorm": { "$ref": "#/$defs/NormalizedBoundingBox" },
+        "hitZone": { "type": "string", "enum": ["HEAD", "TORSO", "LIMB"] },
+        "markerColorConfidence": { "type": "number", "minimum": 0, "maximum": 1 },
+        "detectedMarkerRgb": {
+          "oneOf": [
+            {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": { "type": "integer", "minimum": 0, "maximum": 255 }
+            },
+            { "type": "null" }
+          ]
+        },
+        "pinholeRangeM": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+        "aimOriginLocalM": {
+          "oneOf": [
+            { "$ref": "entities.schema.json#/$defs/Vec3Meters" },
+            { "type": "null" }
+          ]
+        },
+        "aimDirectionWorld": { "$ref": "entities.schema.json#/$defs/Vec3Meters" },
+        "cvFrameTsMs": { "type": "integer", "minimum": 0 },
+        "pelletHitsByZone": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "HEAD": { "type": "integer", "minimum": 0, "maximum": 16 },
+            "TORSO": { "type": "integer", "minimum": 0, "maximum": 16 },
+            "LIMB": { "type": "integer", "minimum": 0, "maximum": 16 }
+          },
+          "description": "Optional per-zone pellet count aggregation for blaster_scatter_shotgun."
+        }
+      }
+    },
+    "HitClaimPvePayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "target_kind",
+        "shotSeq",
+        "entityId",
+        "hitboxZone",
+        "impactPointM",
+        "rayOriginM",
+        "rayDirection",
+        "clientImpactTsMs"
+      ],
+      "properties": {
+        "target_kind": { "const": "PVE_ENTITY" },
+        "shotSeq": { "type": "integer", "minimum": 0 },
+        "sourceType": {
+          "type": "string",
+          "enum": ["WEAPON", "GADGET"],
+          "default": "WEAPON"
+        },
+        "weaponId": {
+          "oneOf": [
+            { "$ref": "loadout-armory.schema.json#/$defs/WeaponId" },
+            { "type": "null" }
+          ]
+        },
+        "gadgetId": {
+          "oneOf": [
+            { "$ref": "loadout-armory.schema.json#/$defs/GadgetId" },
+            { "type": "null" }
+          ]
+        },
+        "gadgetInstanceId": {
+          "type": ["string", "null"],
+          "minLength": 4,
+          "maxLength": 64
+        },
+        "entityId": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "subPartId": {
+          "type": "string",
+          "enum": ["MAIN", "LEFT_SHIELD_GEN", "RIGHT_SHIELD_GEN"],
+          "default": "MAIN"
+        },
+        "hitboxZone": {
+          "type": "string",
+          "enum": ["CORE_WEAKPOINT", "HULL", "SHIELD"]
+        },
+        "impactPointM": { "$ref": "entities.schema.json#/$defs/Vec3Meters" },
+        "rayOriginM": { "$ref": "entities.schema.json#/$defs/Vec3Meters" },
+        "rayDirection": { "$ref": "entities.schema.json#/$defs/Vec3Meters" },
+        "clientImpactTsMs": { "type": "integer", "minimum": 0 },
+        "pelletHitsByZone": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "CORE_WEAKPOINT": { "type": "integer", "minimum": 0, "maximum": 16 },
+            "HULL": { "type": "integer", "minimum": 0, "maximum": 16 },
+            "SHIELD": { "type": "integer", "minimum": 0, "maximum": 16 }
+          },
+          "description": "Optional per-zone pellet count aggregation for blaster_scatter_shotgun."
+        }
+      },
+      "if": {
+        "properties": { "sourceType": { "const": "GADGET" } },
+        "required": ["sourceType"]
+      },
+      "then": {
+        "required": ["gadgetId"],
+        "properties": {
+          "gadgetId": { "$ref": "loadout-armory.schema.json#/$defs/GadgetId" }
+        }
+      },
+      "else": {
+        "required": ["weaponId"],
+        "properties": {
+          "weaponId": { "$ref": "loadout-armory.schema.json#/$defs/WeaponId" }
+        }
+      }
+    },
+    "HitClaimReqPayload": {
+      "oneOf": [
+        { "$ref": "#/$defs/HitClaimPvpPayload" },
+        { "$ref": "#/$defs/HitClaimPvePayload" }
+      ]
+    },
+    "HitConfirmedEventPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "shotSeq",
+        "attackerId",
+        "targetId",
+        "targetKind",
+        "outcome",
+        "damageApplied",
+        "isCrit",
+        "targetHpAfter",
+        "targetShieldAfter",
+        "attackerHeatPct",
+        "floatingNumberAnchorNorm"
+      ],
+      "properties": {
+        "shotSeq": { "type": ["integer", "null"], "minimum": 0 },
+        "sourceType": { "type": "string", "enum": ["WEAPON", "GADGET"] },
+        "gadgetId": {
+          "oneOf": [
+            { "$ref": "loadout-armory.schema.json#/$defs/GadgetId" },
+            { "type": "null" }
+          ]
+        },
+        "gadgetInstanceId": {
+          "type": ["string", "null"],
+          "minLength": 4,
+          "maxLength": 64
+        },
+        "attackerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "targetId": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "targetKind": { "type": "string", "enum": ["PVP_PLAYER", "PVE_ENTITY"] },
+        "outcome": { "$ref": "entities.schema.json#/$defs/HitOutcome" },
+        "damageApplied": { "type": "number", "minimum": 0 },
+        "isCrit": { "type": "boolean" },
+        "targetHpAfter": { "type": "number", "minimum": 0 },
+        "targetShieldAfter": { "type": "number", "minimum": 0 },
+        "attackerHeatPct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "floatingNumberAnchorNorm": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 2,
+          "items": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    },
+    "TagCardEventPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tagCard"],
+      "properties": {
+        "tagCard": { "$ref": "match-room.schema.json#/$defs/TagCard" }
+      }
+    },
+    "GadgetDeployReqPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gadgetId",
+        "clientDeploySeq",
+        "originM",
+        "launchBearingDeg",
+        "launchPitchRad",
+        "estimatedTargetRangeM"
+      ],
+      "properties": {
+        "gadgetId": { "$ref": "loadout-armory.schema.json#/$defs/GadgetId" },
+        "clientDeploySeq": { "type": "integer", "minimum": 0 },
+        "originM": {
+          "oneOf": [
+            { "$ref": "entities.schema.json#/$defs/Vec3Meters" },
+            { "type": "null" }
+          ]
+        },
+        "launchBearingDeg": { "type": "number", "minimum": 0, "maximum": 360 },
+        "launchPitchRad": {
+          "type": "number",
+          "minimum": -1.57079632679,
+          "maximum": 1.57079632679
+        },
+        "estimatedTargetRangeM": {
+          "type": ["number", "null"],
+          "minimum": 0.5,
+          "maximum": 100
+        },
+        "lockedTargetId": { "type": ["string", "null"] },
+        "lockedTargetKind": {
+          "type": ["string", "null"],
+          "enum": ["PVP_PLAYER", "PVE_ENTITY", null]
+        }
+      }
+    },
+    "GadgetEventBroadcastPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entity", "eventPhase", "affectedPlayerIds", "affectedEntityIds"],
+      "properties": {
+        "entity": { "$ref": "entities.schema.json#/$defs/ProjectileOrDeployableEntity" },
+        "eventPhase": {
+          "type": "string",
+          "enum": ["DEPLOYED", "DETONATED", "PULSE_APPLIED", "EXPIRED"]
+        },
+        "affectedPlayerIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 4, "maxLength": 64 }
+        },
+        "affectedEntityIds": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 3, "maxLength": 64 }
+        }
+      }
+    },
+    "StatusEffectEventPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "targetPlayerId",
+        "effect",
+        "action",
+        "updatedCombatState",
+        "updatedHeatPct",
+        "updatedAmmoCharge"
+      ],
+      "properties": {
+        "targetPlayerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "effect": { "$ref": "entities.schema.json#/$defs/ActiveStatusEffect" },
+        "action": { "type": "string", "enum": ["APPLIED", "REFRESHED", "EXPIRED"] },
+        "updatedCombatState": { "$ref": "entities.schema.json#/$defs/PlayerCombatState" },
+        "updatedHeatPct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "updatedAmmoCharge": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "SupplyDropSpawnPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["drop"],
+      "properties": {
+        "drop": { "$ref": "entities.schema.json#/$defs/SupplyDropEntity" }
+      }
+    },
+    "SupplyDropClaimReqPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["dropId", "claimerBearingDeg", "claimerPosM", "cvBeaconVisible"],
+      "properties": {
+        "dropId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "claimPhase": {
+          "type": "string",
+          "enum": ["START", "COMPLETE"],
+          "default": "COMPLETE",
+          "description": "Server-timed >= 1000 ms claim channel handshake for Mode B and Mode A."
+        },
+        "claimerBearingDeg": { "type": "number", "minimum": 0, "maximum": 360 },
+        "claimerPosM": {
+          "oneOf": [
+            { "$ref": "entities.schema.json#/$defs/Vec3Meters" },
+            { "type": "null" }
+          ]
+        },
+        "cvBeaconVisible": { "type": "boolean" }
+      }
+    },
+    "SupplyDropClaimedPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dropId",
+        "dropType",
+        "claimedByPlayerId",
+        "grantedAmmoCharge",
+        "grantedHeatPct",
+        "grantedHp",
+        "grantedShield",
+        "grantedExplosiveCharges",
+        "grantedTacticalCharges"
+      ],
+      "properties": {
+        "dropId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "dropType": { "$ref": "entities.schema.json#/$defs/SupplyDropType" },
+        "claimedByPlayerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "grantedAmmoCharge": { "type": "integer", "minimum": 0 },
+        "grantedHeatPct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "grantedHp": { "type": "number", "minimum": 0 },
+        "grantedShield": { "type": "number", "minimum": 0 },
+        "grantedExplosiveCharges": { "type": "integer", "minimum": 0 },
+        "grantedTacticalCharges": { "type": "integer", "minimum": 0 },
+        "grantedBuff": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["statusType", "durationMs"],
+              "properties": {
+                "statusType": { "$ref": "entities.schema.json#/$defs/StatusEffectType" },
+                "durationMs": { "type": "integer", "minimum": 0 }
+              }
+            },
+            { "type": "null" }
+          ]
+        }
+      }
+    },
+    "PveWaveEventPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["waveNumber", "waveState", "enemyCount", "isBossWave"],
+      "properties": {
+        "waveNumber": { "type": "integer", "minimum": 1 },
+        "waveState": {
+          "type": "string",
+          "enum": ["WAVE_INCOMING", "WAVE_ACTIVE", "BOSS_WARNING", "WAVE_CLEARED"]
+        },
+        "enemyCount": { "type": "integer", "minimum": 0 },
+        "isBossWave": { "type": "boolean" }
+      }
+    },
+    "PveEntitySnapshotPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["waveNumber", "entities"],
+      "properties": {
+        "waveNumber": { "type": "integer", "minimum": 1 },
+        "entities": {
+          "type": "array",
+          "items": { "$ref": "entities.schema.json#/$defs/PveEnemyEntity" }
+        }
+      }
+    },
+    "PveEntityActionPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entityId",
+        "archetypeId",
+        "actionType",
+        "originM",
+        "targetPlayerId",
+        "damageOnHit"
+      ],
+      "properties": {
+        "entityId": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "archetypeId": { "$ref": "entities.schema.json#/$defs/EnemyArchetypeId" },
+        "actionType": {
+          "type": "string",
+          "enum": ["TELEGRAPH_LASER", "FIRE_BOLT", "SHIELD_PULSE", "BOMBER_CHARGE", "BOSS_BARRAGE"]
+        },
+        "originM": { "$ref": "entities.schema.json#/$defs/Vec3Meters" },
+        "targetPlayerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "damageOnHit": { "type": "number", "minimum": 0 }
+      }
+    },
+    "LeaderboardDeltaPayload": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["entries", "teamScores"],
+      "properties": {
+        "entries": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 6,
+          "items": { "$ref": "match-room.schema.json#/$defs/LeaderboardEntry" }
+        },
+        "teamScores": { "$ref": "match-room.schema.json#/$defs/TeamScores" }
+      }
+    }
+  }
+}

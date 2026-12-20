@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lightwars-ar.openweb.spec/schemas/telemetry-events.schema.json",
+  "title": "Light Wars AR Privacy-Preserving Telemetry Schemas",
+  "description": "Diagnostics and audit telemetry for AR capability, CV frame/thermal budgets, WebRTC/WSS transport health, and anti-cheat rejections. Strictly excludes PII, raw GPS, and camera pixels.",
+  "oneOf": [
+    { "$ref": "#/$defs/ArCapabilityReportEvent" },
+    { "$ref": "#/$defs/CvFrameBudgetEvent" },
+    { "$ref": "#/$defs/NetworkTransportHealthEvent" },
+    { "$ref": "#/$defs/AntiCheatAuditEvent" }
+  ],
+  "$defs": {
+    "ArCapabilityReportEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventType",
+        "sessionId",
+        "arMode",
+        "webxrSupported",
+        "cameraAccessSupported",
+        "orientationSensorType",
+        "deviceTier",
+        "timestampMs"
+      ],
+      "properties": {
+        "eventType": { "const": "AR_CAPABILITY_REPORT" },
+        "sessionId": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "arMode": { "$ref": "entities.schema.json#/$defs/ArSessionMode" },
+        "webxrSupported": { "type": "boolean" },
+        "cameraAccessSupported": { "type": "boolean" },
+        "orientationSensorType": {
+          "type": "string",
+          "enum": [
+            "RELATIVE_ORIENTATION_SENSOR",
+            "ABSOLUTE_ORIENTATION_SENSOR",
+            "DEVICE_ORIENTATION_EVENT",
+            "MOUSE_LOOK"
+          ]
+        },
+        "deviceTier": {
+          "type": "string",
+          "enum": ["HIGH", "MID", "LOW"]
+        },
+        "fallbackReasonCode": {
+          "type": ["string", "null"],
+          "maxLength": 64
+        },
+        "clientPlatform": {
+          "type": "string",
+          "enum": ["ANDROID_CHROME", "DESKTOP_CHROME", "IOS_WEBKIT", "OTHER"]
+        },
+        "timestampMs": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "CvFrameBudgetEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventType",
+        "sessionId",
+        "arMode",
+        "renderFps",
+        "cvHz",
+        "cvInferenceMsP50",
+        "cvInferenceMsP95",
+        "cvResolutionWidth",
+        "cvResolutionHeight",
+        "dprScale",
+        "thermalState",
+        "timestampMs"
+      ],
+      "properties": {
+        "eventType": { "const": "CV_FRAME_BUDGET" },
+        "sessionId": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "arMode": { "$ref": "entities.schema.json#/$defs/ArSessionMode" },
+        "renderFps": { "type": "number", "minimum": 0, "maximum": 120 },
+        "cvHz": { "type": "number", "minimum": 0, "maximum": 30 },
+        "cvInferenceMsP50": { "type": "number", "minimum": 0, "maximum": 1000 },
+        "cvInferenceMsP95": { "type": "number", "minimum": 0, "maximum": 1000 },
+        "cvResolutionWidth": { "type": "integer", "minimum": 160, "maximum": 1920 },
+        "cvResolutionHeight": { "type": "integer", "minimum": 120, "maximum": 1080 },
+        "dprScale": { "type": "number", "minimum": 0.5, "maximum": 3.0 },
+        "thermalState": {
+          "type": "string",
+          "enum": ["NOMINAL", "FAIR", "SERIOUS", "CRITICAL"]
+        },
+        "timestampMs": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "NetworkTransportHealthEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventType",
+        "sessionId",
+        "roomCode",
+        "activeTelemetryChannel",
+        "iceCandidateType",
+        "rttMsP50",
+        "rttMsP95",
+        "packetLossPct",
+        "clockOffsetMs",
+        "iceRestartCount",
+        "fallbackReason",
+        "timestampMs"
+      ],
+      "properties": {
+        "eventType": { "const": "NETWORK_TRANSPORT_HEALTH" },
+        "sessionId": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "roomCode": {
+          "oneOf": [
+            { "$ref": "match-room.schema.json#/$defs/SquadCode" },
+            { "type": "null" }
+          ]
+        },
+        "activeTelemetryChannel": {
+          "type": "string",
+          "enum": ["RTC_DATA_CHANNEL", "WSS_FALLBACK"]
+        },
+        "iceCandidateType": {
+          "type": "string",
+          "enum": ["HOST", "SRFLX", "PRFLX", "RELAY", "NONE"]
+        },
+        "iceSetupMs": {
+          "type": ["number", "null"],
+          "minimum": 0,
+          "maximum": 60000
+        },
+        "turnRelayed": { "type": "boolean" },
+        "rttMsP50": { "type": "number", "minimum": 0, "maximum": 5000 },
+        "rttMsP95": { "type": "number", "minimum": 0, "maximum": 5000 },
+        "packetLossPct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "clockOffsetMs": { "type": "number", "minimum": -10000, "maximum": 10000 },
+        "iceRestartCount": { "type": "integer", "minimum": 0 },
+        "fallbackReason": {
+          "type": "string",
+          "enum": [
+            "NONE",
+            "ICE_TIMEOUT",
+            "CELLULAR_HANDOFF_FAILED",
+            "DATACHANNEL_CLOSED"
+          ]
+        },
+        "timestampMs": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "AntiCheatAuditEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "eventType",
+        "roomCode",
+        "playerIdHash",
+        "rejectedMessageType",
+        "rejectionCode",
+        "deltaLagMs",
+        "severity",
+        "timestampMs"
+      ],
+      "properties": {
+        "eventType": { "const": "ANTICHEAT_AUDIT" },
+        "roomCode": { "$ref": "match-room.schema.json#/$defs/SquadCode" },
+        "playerIdHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "description": "SHA-256 HMAC of playerId using ephemeral server salt; zero PII."
+        },
+        "rejectedMessageType": {
+          "$ref": "protocol-messages.schema.json#/$defs/MessageType"
+        },
+        "rejectionCode": {
+          "type": "string",
+          "enum": [
+            "STALE_HIT_CLAIM",
+            "FIRE_RATE_VIOLATION",
+            "OVERHEATED_WEAPON",
+            "INSUFFICIENT_AMMO",
+            "RANGE_OR_CONE_OUT_OF_BOUNDS",
+            "TARGET_INVULNERABLE",
+            "ARMORY_RULE_VIOLATION",
+            "RATE_LIMIT_EXCEEDED"
+          ]
+        },
+        "deltaLagMs": { "type": "integer" },
+        "severity": {
+          "type": "string",
+          "enum": ["LOW", "MEDIUM", "HIGH"]
+        },
+        "timestampMs": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

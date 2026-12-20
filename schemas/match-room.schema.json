@@ -1,0 +1,319 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lightwars-ar.openweb.spec/schemas/match-room.schema.json",
+  "title": "Light Wars AR Match & Room Schemas",
+  "description": "Room state, 4-letter squad codes, nearby discovery summaries, calibration state, leaderboard entries, Top 3 Podium, and Tag Cards.",
+  "oneOf": [
+    { "$ref": "#/$defs/RoomState" },
+    { "$ref": "#/$defs/NearbyRoomSummary" },
+    { "$ref": "#/$defs/MatchConfig" },
+    { "$ref": "#/$defs/CalibrationState" },
+    { "$ref": "#/$defs/LeaderboardEntry" },
+    { "$ref": "#/$defs/Top3Podium" },
+    { "$ref": "#/$defs/TagCard" }
+  ],
+  "$defs": {
+    "GameMode": {
+      "type": "string",
+      "enum": ["SOLO_PVE", "FFA_PVP", "TEAMS_PVP"]
+    },
+    "RoomPhase": {
+      "type": "string",
+      "enum": [
+        "LOBBY",
+        "CALIBRATING",
+        "COUNTDOWN",
+        "ACTIVE",
+        "POST_MATCH",
+        "CLOSED"
+      ]
+    },
+    "SquadCode": {
+      "type": "string",
+      "pattern": "^[A-Z]{4}$",
+      "description": "4-letter uppercase room code allocated from collision-checked non-ambiguous or A-Z pool."
+    },
+    "MatchConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gameMode",
+        "maxPlayers",
+        "startingLives",
+        "scoreLimit",
+        "matchDurationSec",
+        "respawnDelayMs",
+        "respawnInvulnMs",
+        "friendlyFire",
+        "supplyDropIntervalSec",
+        "discoverableNearby"
+      ],
+      "properties": {
+        "gameMode": { "$ref": "#/$defs/GameMode" },
+        "maxPlayers": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "startingLives": {
+          "type": ["integer", "null"],
+          "minimum": 1,
+          "maximum": 10,
+          "description": "Default 3 for SOLO_PVE; null for timed PvP modes."
+        },
+        "scoreLimit": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "matchDurationSec": { "type": "integer", "minimum": 60, "maximum": 1800 },
+        "respawnDelayMs": { "type": "integer", "minimum": 0, "maximum": 15000 },
+        "respawnInvulnMs": { "type": "integer", "minimum": 0, "maximum": 5000 },
+        "friendlyFire": { "type": "boolean" },
+        "supplyDropIntervalSec": { "type": "integer", "minimum": 15, "maximum": 180 },
+        "discoverableNearby": { "type": "boolean" },
+        "allowNearbyDiscovery": { "type": "boolean" },
+        "requireSquadCodeOnly": { "type": "boolean" }
+      }
+    },
+    "CalibrationPlayerEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "playerId",
+        "arMode",
+        "yawOffsetRad",
+        "eyeHeightM",
+        "isCalibrated",
+        "calibratedAtServerMs"
+      ],
+      "properties": {
+        "playerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "arMode": { "$ref": "entities.schema.json#/$defs/ArSessionMode" },
+        "yawOffsetRad": {
+          "type": "number",
+          "minimum": -6.28318530718,
+          "maximum": 6.28318530718
+        },
+        "eyeHeightM": { "type": "number", "minimum": 0.8, "maximum": 2.3 },
+        "isCalibrated": { "type": "boolean" },
+        "calibratedAtServerMs": { "type": ["integer", "null"], "minimum": 0 }
+      }
+    },
+    "CalibrationState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "originMode",
+        "sharedReferenceYawRad",
+        "playerCalibrations",
+        "allReady"
+      ],
+      "properties": {
+        "originMode": {
+          "type": "string",
+          "enum": ["HOST_FORWARD_AXIS", "LOCAL_FLOOR_SOLO"]
+        },
+        "sharedReferenceYawRad": {
+          "type": "number",
+          "minimum": -6.28318530718,
+          "maximum": 6.28318530718
+        },
+        "playerCalibrations": {
+          "type": "array",
+          "maxItems": 6,
+          "items": { "$ref": "#/$defs/CalibrationPlayerEntry" }
+        },
+        "allReady": { "type": "boolean" }
+      }
+    },
+    "NearbyRoomSummary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomCode",
+        "hostDisplayName",
+        "gameMode",
+        "phase",
+        "playerCount",
+        "maxPlayers",
+        "matchSignals",
+        "distanceBucketLabel",
+        "rulePreset"
+      ],
+      "properties": {
+        "roomCode": { "$ref": "#/$defs/SquadCode" },
+        "hostDisplayName": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "gameMode": { "$ref": "#/$defs/GameMode" },
+        "phase": {
+          "type": "string",
+          "enum": ["LOBBY", "CALIBRATING", "ACTIVE"]
+        },
+        "playerCount": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "maxPlayers": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "matchSignals": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "enum": ["GEOHASH_BUCKET", "IP_PREFIX_MATCH"]
+          }
+        },
+        "proximitySignal": {
+          "type": "string",
+          "enum": ["GEOHASH_BUCKET", "IP_PREFIX_MATCH", "BOTH"]
+        },
+        "distanceBucketLabel": {
+          "type": "string",
+          "enum": [
+            "SAME_NETWORK_OR_CARRIER_POOL",
+            "WITHIN_500M",
+            "WITHIN_1200M"
+          ]
+        },
+        "proximityTier": {
+          "type": "string",
+          "enum": [
+            "SAME_NETWORK_OR_CARRIER_POOL",
+            "WITHIN_500M",
+            "WITHIN_1200M"
+          ]
+        },
+        "rulePreset": {
+          "$ref": "loadout-armory.schema.json#/$defs/ArmoryRulePreset"
+        }
+      }
+    },
+    "LeaderboardEntry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rank",
+        "playerId",
+        "displayName",
+        "teamId",
+        "kills",
+        "deaths",
+        "assists",
+        "score",
+        "damageDealt",
+        "accuracyPct",
+        "maxStreak"
+      ],
+      "properties": {
+        "rank": { "type": "integer", "minimum": 1, "maximum": 6 },
+        "playerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "teamId": { "$ref": "entities.schema.json#/$defs/TeamId" },
+        "kills": { "type": "integer", "minimum": 0 },
+        "deaths": { "type": "integer", "minimum": 0 },
+        "assists": { "type": "integer", "minimum": 0 },
+        "score": { "type": "integer", "minimum": 0 },
+        "damageDealt": { "type": "number", "minimum": 0 },
+        "accuracyPct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "maxStreak": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "Top3Podium": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["first", "second", "third", "winningTeamId", "mvpPlayerId"],
+      "properties": {
+        "first": {
+          "oneOf": [
+            { "$ref": "#/$defs/LeaderboardEntry" },
+            { "type": "null" }
+          ]
+        },
+        "second": {
+          "oneOf": [
+            { "$ref": "#/$defs/LeaderboardEntry" },
+            { "type": "null" }
+          ]
+        },
+        "third": {
+          "oneOf": [
+            { "$ref": "#/$defs/LeaderboardEntry" },
+            { "type": "null" }
+          ]
+        },
+        "winningTeamId": { "$ref": "entities.schema.json#/$defs/TeamId" },
+        "mvpPlayerId": { "type": ["string", "null"] }
+      }
+    },
+    "TagCard": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cardId",
+        "attackerId",
+        "attackerName",
+        "attackerTeamId",
+        "victimId",
+        "victimName",
+        "victimTeamId",
+        "weaponOrGadgetId",
+        "distanceEstM",
+        "streak",
+        "isHeadshot",
+        "timestampServerMs"
+      ],
+      "properties": {
+        "cardId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "attackerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "attackerName": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "attackerTeamId": { "$ref": "entities.schema.json#/$defs/TeamId" },
+        "victimId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "victimName": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "victimTeamId": { "$ref": "entities.schema.json#/$defs/TeamId" },
+        "weaponOrGadgetId": { "type": "string", "minLength": 3, "maxLength": 48 },
+        "distanceEstM": { "type": "number", "minimum": 0, "maximum": 100 },
+        "streak": { "type": "integer", "minimum": 1 },
+        "isHeadshot": { "type": "boolean" },
+        "timestampServerMs": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "TeamScores": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["TEAM_ALPHA", "TEAM_BRAVO"],
+      "properties": {
+        "TEAM_ALPHA": { "type": "integer", "minimum": 0 },
+        "TEAM_BRAVO": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "RoomState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "roomCode",
+        "roomId",
+        "hostPlayerId",
+        "phase",
+        "config",
+        "armoryRules",
+        "calibration",
+        "players",
+        "teamScores",
+        "waveNumber",
+        "startedAtServerMs",
+        "endsAtServerMs",
+        "ttlExpiresAtServerMs"
+      ],
+      "properties": {
+        "roomCode": { "$ref": "#/$defs/SquadCode" },
+        "roomId": { "type": "string", "minLength": 8, "maxLength": 64 },
+        "hostPlayerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "phase": { "$ref": "#/$defs/RoomPhase" },
+        "config": { "$ref": "#/$defs/MatchConfig" },
+        "armoryRules": {
+          "$ref": "loadout-armory.schema.json#/$defs/ArmoryRules"
+        },
+        "calibration": { "$ref": "#/$defs/CalibrationState" },
+        "players": {
+          "type": "array",
+          "maxItems": 6,
+          "items": { "$ref": "entities.schema.json#/$defs/PlayerMatchState" }
+        },
+        "teamScores": { "$ref": "#/$defs/TeamScores" },
+        "waveNumber": { "type": "integer", "minimum": 0 },
+        "startedAtServerMs": { "type": ["integer", "null"], "minimum": 0 },
+        "endsAtServerMs": { "type": ["integer", "null"], "minimum": 0 },
+        "ttlExpiresAtServerMs": { "type": "integer", "minimum": 0 }
+      }
+    }
+  }
+}

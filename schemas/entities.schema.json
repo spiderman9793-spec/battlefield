@@ -1,0 +1,386 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lightwars-ar.openweb.spec/schemas/entities.schema.json",
+  "title": "Light Wars AR Core Entity Schemas",
+  "description": "Core player, telemetry, PvE drone/boss, supply drop, and projectile/deployable entity contracts.",
+  "oneOf": [
+    { "$ref": "#/$defs/PlayerProfile" },
+    { "$ref": "#/$defs/PlayerMatchState" },
+    { "$ref": "#/$defs/PoseTelemetry" },
+    { "$ref": "#/$defs/PveEnemyEntity" },
+    { "$ref": "#/$defs/SupplyDropEntity" },
+    { "$ref": "#/$defs/ProjectileOrDeployableEntity" }
+  ],
+  "$defs": {
+    "Vec3Meters": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": { "type": "number" },
+      "description": "3D vector or position in SI meters [x, y, z] in calibrated match space."
+    },
+    "EulerOrientationRad": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["yawRad", "pitchRad", "rollRad"],
+      "properties": {
+        "yawRad": { "type": "number" },
+        "pitchRad": { "type": "number" },
+        "rollRad": { "type": "number" }
+      }
+    },
+    "ArSessionMode": {
+      "type": "string",
+      "enum": [
+        "AR_MODE_WEBXR",
+        "AR_MODE_CAMERA_GYRO",
+        "AR_MODE_DESKTOP_FALLBACK"
+      ]
+    },
+    "TeamId": {
+      "type": "string",
+      "enum": ["NONE", "TEAM_ALPHA", "TEAM_BRAVO"]
+    },
+    "PlayerCombatState": {
+      "type": "string",
+      "enum": [
+        "ALIVE",
+        "FLASHED",
+        "OVERHEATED",
+        "RESPAWNING",
+        "ELIMINATED",
+        "SPECTATING"
+      ]
+    },
+    "StatusEffectType": {
+      "type": "string",
+      "enum": [
+        "FLASHED",
+        "OVERHEATED",
+        "COOLDOWN_BOOST",
+        "SHIELD_OVERCHARGE",
+        "RESPAWN_INVULN",
+        "OVERCHARGE"
+      ]
+    },
+    "EnemyArchetypeId": {
+      "type": "string",
+      "enum": [
+        "drone_scout",
+        "drone_shield",
+        "drone_bomber",
+        "boss_dreadnought"
+      ]
+    },
+    "SupplyDropType": {
+      "type": "string",
+      "enum": [
+        "DROP_AMMO_COOLING",
+        "DROP_SHIELD_REPAIR",
+        "DROP_ORDNANCE_PACK",
+        "DROP_OVERCHARGE"
+      ]
+    },
+    "HitOutcome": {
+      "type": "string",
+      "enum": [
+        "HIT_BODY",
+        "HIT_CRIT_HEAD",
+        "HIT_SHIELD",
+        "HIT_ELIMINATION",
+        "HIT_FRIENDLY_IGNORED",
+        "HIT_REJECTED_STALE",
+        "HIT_REJECTED_INVULN"
+      ]
+    },
+    "ActiveStatusEffect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["effectType", "intensity", "expiresAtServerMs", "sourceId"],
+      "properties": {
+        "effectType": { "$ref": "#/$defs/StatusEffectType" },
+        "intensity": { "type": "number", "minimum": 0, "maximum": 1 },
+        "expiresAtServerMs": { "type": "integer", "minimum": 0 },
+        "sourceId": { "type": ["string", "null"] }
+      }
+    },
+    "PlayerProfile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "playerId",
+        "displayName",
+        "preferredMarkerColorHex",
+        "arModeCapability",
+        "createdAtMs"
+      ],
+      "properties": {
+        "playerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "preferredMarkerColorHex": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "arModeCapability": { "$ref": "#/$defs/ArSessionMode" },
+        "createdAtMs": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "PlayerMatchState": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "playerId",
+        "displayName",
+        "teamId",
+        "markerColorHex",
+        "isHost",
+        "isReady",
+        "isConnected",
+        "combatState",
+        "livesRemaining",
+        "hp",
+        "maxHp",
+        "shield",
+        "maxShield",
+        "ammo_charge",
+        "max_ammo_charge",
+        "heat_pct",
+        "isOverheated",
+        "isReloading",
+        "explosiveCharges",
+        "tacticalCharges",
+        "activeEffects",
+        "kills",
+        "deaths",
+        "assists",
+        "score",
+        "streak",
+        "loadout"
+      ],
+      "properties": {
+        "playerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "teamId": { "$ref": "#/$defs/TeamId" },
+        "markerColorHex": {
+          "type": "string",
+          "pattern": "^#[0-9A-Fa-f]{6}$"
+        },
+        "isHost": { "type": "boolean" },
+        "isReady": { "type": "boolean" },
+        "isConnected": { "type": "boolean" },
+        "combatState": { "$ref": "#/$defs/PlayerCombatState" },
+        "livesRemaining": {
+          "type": ["integer", "null"],
+          "minimum": 0,
+          "maximum": 10,
+          "description": "Remaining lives in SOLO_PVE (default 3); null in timed PvP modes."
+        },
+        "hp": { "type": "number", "minimum": 0, "maximum": 500 },
+        "maxHp": { "type": "number", "minimum": 1, "maximum": 500 },
+        "shield": { "type": "number", "minimum": 0, "maximum": 300 },
+        "maxShield": { "type": "number", "minimum": 0, "maximum": 300 },
+        "ammo_charge": { "type": "integer", "minimum": 0, "maximum": 500 },
+        "max_ammo_charge": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "heat_pct": { "type": "number", "minimum": 0, "maximum": 100 },
+        "isOverheated": { "type": "boolean" },
+        "isReloading": { "type": "boolean" },
+        "explosiveCharges": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "tacticalCharges": { "type": "integer", "minimum": 0, "maximum": 5 },
+        "activeEffects": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ActiveStatusEffect" }
+        },
+        "kills": { "type": "integer", "minimum": 0 },
+        "deaths": { "type": "integer", "minimum": 0 },
+        "assists": { "type": "integer", "minimum": 0 },
+        "score": { "type": "integer", "minimum": 0 },
+        "streak": { "type": "integer", "minimum": 0 },
+        "loadout": { "$ref": "loadout-armory.schema.json#/$defs/PlayerLoadout" }
+      }
+    },
+    "PoseTelemetry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "playerId",
+        "serverRxTsMs",
+        "clientTsMs",
+        "arMode",
+        "calibratedYawRad",
+        "pitchRad",
+        "rollRad",
+        "local_pos_m",
+        "isAds",
+        "cvTargetVisibleCount"
+      ],
+      "properties": {
+        "playerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "serverRxTsMs": { "type": "integer", "minimum": 0 },
+        "clientTsMs": { "type": "integer", "minimum": 0 },
+        "arMode": { "$ref": "#/$defs/ArSessionMode" },
+        "calibratedYawRad": {
+          "type": "number",
+          "minimum": -6.28318530718,
+          "maximum": 6.28318530718
+        },
+        "pitchRad": {
+          "type": "number",
+          "minimum": -1.57079632679,
+          "maximum": 1.57079632679
+        },
+        "rollRad": {
+          "type": "number",
+          "minimum": -3.14159265359,
+          "maximum": 3.14159265359
+        },
+        "local_pos_m": {
+          "oneOf": [
+            { "$ref": "#/$defs/Vec3Meters" },
+            { "type": "null" }
+          ],
+          "description": "6DoF metric offset from calibrated origin in AR_MODE_WEBXR; null in 3DoF AR_MODE_CAMERA_GYRO."
+        },
+        "isAds": { "type": "boolean" },
+        "cvTargetVisibleCount": { "type": "integer", "minimum": 0, "maximum": 12 }
+      }
+    },
+    "ShieldGeneratorSubPart": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["subPartId", "hp", "maxHp", "active"],
+      "properties": {
+        "subPartId": {
+          "type": "string",
+          "enum": ["LEFT_SHIELD_GEN", "RIGHT_SHIELD_GEN"]
+        },
+        "hp": { "type": "number", "minimum": 0 },
+        "maxHp": { "type": "number", "minimum": 1 },
+        "active": { "type": "boolean" }
+      }
+    },
+    "PveEnemyEntity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entityId",
+        "archetypeId",
+        "waveNumber",
+        "aiState",
+        "position_m",
+        "velocity_mps",
+        "orientation",
+        "hp",
+        "maxHp",
+        "shieldHp",
+        "maxShieldHp",
+        "weakpointActive",
+        "targetPlayerId"
+      ],
+      "properties": {
+        "entityId": { "type": "string", "minLength": 3, "maxLength": 64 },
+        "archetypeId": { "$ref": "#/$defs/EnemyArchetypeId" },
+        "waveNumber": { "type": "integer", "minimum": 1 },
+        "aiState": {
+          "type": "string",
+          "enum": [
+            "SPAWNING",
+            "PATROL",
+            "ATTACK_TELEGRAPH",
+            "ATTACKING",
+            "STAGGERED",
+            "DESTROYED"
+          ]
+        },
+        "position_m": { "$ref": "#/$defs/Vec3Meters" },
+        "velocity_mps": { "$ref": "#/$defs/Vec3Meters" },
+        "orientation": { "$ref": "#/$defs/EulerOrientationRad" },
+        "hp": { "type": "number", "minimum": 0 },
+        "maxHp": { "type": "number", "exclusiveMinimum": 0 },
+        "shieldHp": { "type": "number", "minimum": 0 },
+        "maxShieldHp": { "type": "number", "minimum": 0 },
+        "weakpointActive": { "type": "boolean" },
+        "targetPlayerId": { "type": ["string", "null"] },
+        "shieldGenerators": {
+          "type": "array",
+          "maxItems": 2,
+          "items": { "$ref": "#/$defs/ShieldGeneratorSubPart" },
+          "description": "Optional destructible shield generator sub-parts for boss_dreadnought."
+        }
+      }
+    },
+    "SupplyDropEntity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dropId",
+        "dropType",
+        "position_m",
+        "bearingDeg",
+        "rangeZoneM",
+        "state",
+        "spawnedAtServerMs",
+        "expiresAtServerMs",
+        "claimedByPlayerId"
+      ],
+      "properties": {
+        "dropId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "dropType": { "$ref": "#/$defs/SupplyDropType" },
+        "position_m": {
+          "oneOf": [
+            { "$ref": "#/$defs/Vec3Meters" },
+            { "type": "null" }
+          ]
+        },
+        "bearingDeg": { "type": "number", "minimum": 0, "maximum": 360 },
+        "rangeZoneM": { "type": "number", "exclusiveMinimum": 0, "maximum": 50 },
+        "state": {
+          "type": "string",
+          "enum": ["DESCENDING", "ACTIVE", "CLAIMED", "EXPIRED"]
+        },
+        "spawnedAtServerMs": { "type": "integer", "minimum": 0 },
+        "expiresAtServerMs": { "type": "integer", "minimum": 0 },
+        "claimedByPlayerId": { "type": ["string", "null"] }
+      }
+    },
+    "ProjectileOrDeployableEntity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "instanceId",
+        "gadgetId",
+        "ownerPlayerId",
+        "ownerTeamId",
+        "origin_m",
+        "launchBearingDeg",
+        "launchPitchRad",
+        "estimatedTargetRangeM",
+        "detonateAtServerMs",
+        "state"
+      ],
+      "properties": {
+        "instanceId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "gadgetId": { "$ref": "loadout-armory.schema.json#/$defs/GadgetId" },
+        "ownerPlayerId": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "ownerTeamId": { "$ref": "#/$defs/TeamId" },
+        "origin_m": {
+          "oneOf": [
+            { "$ref": "#/$defs/Vec3Meters" },
+            { "type": "null" }
+          ]
+        },
+        "launchBearingDeg": { "type": "number", "minimum": 0, "maximum": 360 },
+        "launchPitchRad": {
+          "type": "number",
+          "minimum": -1.57079632679,
+          "maximum": 1.57079632679
+        },
+        "estimatedTargetRangeM": { "type": "number", "minimum": 0, "maximum": 60 },
+        "detonateAtServerMs": { "type": "integer", "minimum": 0 },
+        "state": {
+          "type": "string",
+          "enum": ["IN_FLIGHT", "ARMED", "DETONATED", "EXPIRED"]
+        }
+      }
+    }
+  }
+}

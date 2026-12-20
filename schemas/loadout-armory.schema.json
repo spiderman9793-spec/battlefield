@@ -1,0 +1,370 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lightwars-ar.openweb.spec/schemas/loadout-armory.schema.json",
+  "title": "Light Wars AR Loadout & Armory Schemas",
+  "description": "Declarative weapon catalog, Gunsmith attachments, bounded stat upgrades, tactical/explosive gadgets, host ArmoryRules, and server-computed weapon stats.",
+  "oneOf": [
+    { "$ref": "#/$defs/WeaponDefinition" },
+    { "$ref": "#/$defs/AttachmentDefinition" },
+    { "$ref": "#/$defs/StatUpgradeDefinition" },
+    { "$ref": "#/$defs/GadgetDefinition" },
+    { "$ref": "#/$defs/ArmoryRules" },
+    { "$ref": "#/$defs/PlayerLoadout" },
+    { "$ref": "#/$defs/ComputedWeaponStats" }
+  ],
+  "$defs": {
+    "WeaponId": {
+      "type": "string",
+      "enum": [
+        "blaster_pulse_rifle",
+        "blaster_scatter_shotgun",
+        "blaster_precision_rail",
+        "blaster_rapid_smg"
+      ]
+    },
+    "AttachmentSlot": {
+      "type": "string",
+      "enum": [
+        "OPTIC",
+        "BARREL",
+        "CORE_BATTERY",
+        "COOLING_SHROUD",
+        "GRIP"
+      ]
+    },
+    "UpgradeStatKey": {
+      "type": "string",
+      "enum": [
+        "damage",
+        "fireRate",
+        "heatCapacity",
+        "coolingRate",
+        "adsStability"
+      ]
+    },
+    "GadgetId": {
+      "type": "string",
+      "enum": [
+        "frag_grenade",
+        "micro_rocket",
+        "flash_bang",
+        "cooldown_device"
+      ]
+    },
+    "ArmoryRulePreset": {
+      "type": "string",
+      "enum": [
+        "STANDARD_OPEN",
+        "STOCK_ONLY",
+        "BALANCED_TIER_CAP",
+        "NO_UPGRADES"
+      ]
+    },
+    "StatModifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["stat", "mode", "delta"],
+      "properties": {
+        "stat": { "$ref": "#/$defs/UpgradeStatKey" },
+        "mode": {
+          "type": "string",
+          "enum": ["ADDITIVE", "MULTIPLICATIVE"]
+        },
+        "delta": { "type": "number" }
+      }
+    },
+    "StatUpgradeTierSpec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["tier", "multiplier", "additiveDelta", "costPoints"],
+      "properties": {
+        "tier": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "multiplier": { "type": "number", "minimum": 0.5, "maximum": 2.5 },
+        "additiveDelta": { "type": "number" },
+        "costPoints": { "type": "integer", "minimum": 0 }
+      }
+    },
+    "StatUpgradeDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statKey",
+        "displayName",
+        "unit",
+        "minMultiplier",
+        "maxMultiplier",
+        "upgradeTiers"
+      ],
+      "properties": {
+        "statKey": { "$ref": "#/$defs/UpgradeStatKey" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "unit": { "type": "string", "minLength": 1, "maxLength": 24 },
+        "minMultiplier": { "type": "number", "minimum": 0.5, "maximum": 1.0 },
+        "maxMultiplier": { "type": "number", "minimum": 1.0, "maximum": 2.5 },
+        "upgradeTiers": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/StatUpgradeTierSpec" }
+        }
+      }
+    },
+    "WeaponBaseStats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "baseDamage",
+        "headshotMultiplier",
+        "fireRateRpm",
+        "pelletsPerShot",
+        "maxAmmoCharge",
+        "ammoCostPerShot",
+        "reloadDurationMs",
+        "heatPerShotPct",
+        "coolingRatePctPerSec",
+        "overheatRecoveryPct",
+        "hipSpreadDeg",
+        "adsSpreadDeg",
+        "adsFovDeg",
+        "adsTransitionMs",
+        "effectiveRangeM"
+      ],
+      "properties": {
+        "baseDamage": { "type": "number", "exclusiveMinimum": 0 },
+        "headshotMultiplier": { "type": "number", "minimum": 1.0, "maximum": 3.0 },
+        "fireRateRpm": { "type": "number", "exclusiveMinimum": 0, "maximum": 1500 },
+        "pelletsPerShot": { "type": "integer", "minimum": 1, "maximum": 16 },
+        "maxAmmoCharge": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "ammoCostPerShot": { "type": "integer", "minimum": 1, "maximum": 50 },
+        "reloadDurationMs": { "type": "integer", "minimum": 200, "maximum": 6000 },
+        "heatPerShotPct": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+        "coolingRatePctPerSec": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 },
+        "overheatRecoveryPct": { "type": "number", "minimum": 0, "maximum": 80 },
+        "hipSpreadDeg": { "type": "number", "minimum": 0, "maximum": 30 },
+        "adsSpreadDeg": { "type": "number", "minimum": 0, "maximum": 20 },
+        "adsFovDeg": { "type": "number", "minimum": 20, "maximum": 110 },
+        "adsTransitionMs": { "type": "integer", "minimum": 50, "maximum": 1000 },
+        "effectiveRangeM": { "type": "number", "exclusiveMinimum": 0, "maximum": 100 }
+      }
+    },
+    "WeaponDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "weaponId",
+        "displayName",
+        "archetype",
+        "allowedSlots",
+        "baseStats",
+        "statUpgradeDefs"
+      ],
+      "properties": {
+        "weaponId": { "$ref": "#/$defs/WeaponId" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "archetype": {
+          "type": "string",
+          "enum": ["AUTO_RIFLE", "SHOTGUN", "RAIL_MARKSMAN", "SMG"]
+        },
+        "allowedSlots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/AttachmentSlot" }
+        },
+        "baseStats": { "$ref": "#/$defs/WeaponBaseStats" },
+        "statUpgradeDefs": {
+          "type": "array",
+          "minItems": 5,
+          "maxItems": 5,
+          "items": { "$ref": "#/$defs/StatUpgradeDefinition" }
+        }
+      }
+    },
+    "AttachmentDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "attachmentId",
+        "displayName",
+        "slot",
+        "compatibleWeapons",
+        "modifiers",
+        "adsZoomFactor"
+      ],
+      "properties": {
+        "attachmentId": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]{3,48}$"
+        },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "slot": { "$ref": "#/$defs/AttachmentSlot" },
+        "compatibleWeapons": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "$ref": "#/$defs/WeaponId" }
+        },
+        "modifiers": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/StatModifier" }
+        },
+        "adsZoomFactor": { "type": "number", "minimum": 1.0, "maximum": 4.0 }
+      }
+    },
+    "GadgetDefinition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "gadgetId",
+        "displayName",
+        "category",
+        "maxCharges",
+        "cooldownMs",
+        "fuseMs",
+        "projectileSpeedMps",
+        "blastRadiusM",
+        "maxDamage",
+        "statusApplied",
+        "statusDurationMs",
+        "heatVentPct"
+      ],
+      "properties": {
+        "gadgetId": { "$ref": "#/$defs/GadgetId" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "category": {
+          "type": "string",
+          "enum": ["EXPLOSIVE", "TACTICAL"]
+        },
+        "maxCharges": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "cooldownMs": { "type": "integer", "minimum": 1000, "maximum": 120000 },
+        "fuseMs": { "type": "integer", "minimum": 0, "maximum": 10000 },
+        "projectileSpeedMps": { "type": "number", "minimum": 0, "maximum": 100 },
+        "blastRadiusM": { "type": "number", "minimum": 0, "maximum": 20 },
+        "maxDamage": { "type": "number", "minimum": 0, "maximum": 500 },
+        "statusApplied": {
+          "type": "string",
+          "enum": ["NONE", "FLASHED", "COOLDOWN_BOOST"]
+        },
+        "statusDurationMs": { "type": "integer", "minimum": 0, "maximum": 15000 },
+        "heatVentPct": { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    },
+    "ArmoryRules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rulePreset",
+        "allowCustomAttachments",
+        "allowStatUpgrades",
+        "maxUpgradeTier",
+        "allowExplosives",
+        "allowTacticalGadgets"
+      ],
+      "properties": {
+        "rulePreset": { "$ref": "#/$defs/ArmoryRulePreset" },
+        "allowCustomAttachments": { "type": "boolean" },
+        "allowStatUpgrades": { "type": "boolean" },
+        "maxUpgradeTier": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "allowExplosives": { "type": "boolean" },
+        "allowTacticalGadgets": { "type": "boolean" }
+      }
+    },
+    "EquippedAttachmentsMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "OPTIC": { "type": ["string", "null"], "pattern": "^[a-z0-9_]{3,48}$" },
+        "BARREL": { "type": ["string", "null"], "pattern": "^[a-z0-9_]{3,48}$" },
+        "CORE_BATTERY": { "type": ["string", "null"], "pattern": "^[a-z0-9_]{3,48}$" },
+        "COOLING_SHROUD": { "type": ["string", "null"], "pattern": "^[a-z0-9_]{3,48}$" },
+        "GRIP": { "type": ["string", "null"], "pattern": "^[a-z0-9_]{3,48}$" }
+      }
+    },
+    "UpgradeTierMap": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "damage",
+        "fireRate",
+        "heatCapacity",
+        "coolingRate",
+        "adsStability"
+      ],
+      "properties": {
+        "damage": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "fireRate": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "heatCapacity": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "coolingRate": { "type": "integer", "minimum": 0, "maximum": 3 },
+        "adsStability": { "type": "integer", "minimum": 0, "maximum": 3 }
+      }
+    },
+    "PlayerLoadout": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primaryWeaponId",
+        "attachments",
+        "upgradeTiers",
+        "explosiveGadgetId",
+        "tacticalGadgetId",
+        "clampedByArmoryRules"
+      ],
+      "properties": {
+        "primaryWeaponId": { "$ref": "#/$defs/WeaponId" },
+        "attachments": { "$ref": "#/$defs/EquippedAttachmentsMap" },
+        "upgradeTiers": { "$ref": "#/$defs/UpgradeTierMap" },
+        "explosiveGadgetId": {
+          "type": ["string", "null"],
+          "enum": ["frag_grenade", "micro_rocket", null]
+        },
+        "tacticalGadgetId": {
+          "type": ["string", "null"],
+          "enum": ["flash_bang", "cooldown_device", null]
+        },
+        "clampedByArmoryRules": { "type": "boolean" }
+      }
+    },
+    "ComputedWeaponStats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "weaponId",
+        "damagePerPellet",
+        "pelletsPerShot",
+        "headshotMultiplier",
+        "fireIntervalMs",
+        "maxAmmoCharge",
+        "ammoCostPerShot",
+        "reloadDurationMs",
+        "heatCapacityScale",
+        "effectiveHeatPerShotPct",
+        "coolingRatePctPerSec",
+        "hipSpreadDeg",
+        "adsSpreadDeg",
+        "adsFovDeg",
+        "effectiveRangeM",
+        "appliedUpgradeTiers"
+      ],
+      "properties": {
+        "weaponId": { "$ref": "#/$defs/WeaponId" },
+        "damagePerPellet": { "type": "number", "exclusiveMinimum": 0 },
+        "pelletsPerShot": { "type": "integer", "minimum": 1 },
+        "headshotMultiplier": { "type": "number", "minimum": 1.0 },
+        "fireIntervalMs": { "type": "number", "exclusiveMinimum": 0 },
+        "maxAmmoCharge": { "type": "integer", "minimum": 1 },
+        "ammoCostPerShot": { "type": "integer", "minimum": 1 },
+        "reloadDurationMs": { "type": "integer", "minimum": 200 },
+        "heatCapacityScale": { "type": "number", "exclusiveMinimum": 0 },
+        "effectiveHeatPerShotPct": { "type": "number", "exclusiveMinimum": 0 },
+        "coolingRatePctPerSec": { "type": "number", "exclusiveMinimum": 0 },
+        "hipSpreadDeg": { "type": "number", "minimum": 0 },
+        "adsSpreadDeg": { "type": "number", "minimum": 0 },
+        "adsFovDeg": { "type": "number", "minimum": 20, "maximum": 110 },
+        "effectiveRangeM": { "type": "number", "exclusiveMinimum": 0 },
+        "appliedUpgradeTiers": { "$ref": "#/$defs/UpgradeTierMap" }
+      }
+    }
+  }
+}
